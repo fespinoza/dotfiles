@@ -1,0 +1,12 @@
+#!/bin/bash
+#
+# Open the swiftformat and swiftlint configs side by side in vim.
+#   lint-edit           edit the shared configs in Dotfiles/swift/lint
+#   lint-edit --local   edit .swiftformat and .swiftlint.yml in the current directory
+if [ "${1:-}" = "--local" ]; then
+  exec vim -O "$PWD/.swiftformat" "$PWD/.swiftlint.yml"
+fi
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+
+exec vim -O "$DOTFILES/swift/lint/swiftformat" "$DOTFILES/swift/lint/swiftlint.yml"

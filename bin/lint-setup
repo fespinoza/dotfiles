@@ -1,0 +1,35 @@
+#!/bin/bash
+#
+# Copy the shared lint config from Dotfiles/swift/lint into the current directory,
+# and create a .swift-version file with the installed Swift version.
+#   lint-setup      skip files that already exist
+#   lint-setup -f   overwrite existing files
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+SRC="$DOTFILES/swift/lint"
+
+force=false
+[ "${1:-}" = "-f" ] && force=true
+
+copy() {
+  local from="$SRC/$1" to="$PWD/$2"
+  if [ -e "$to" ] && ! $force; then
+    echo "skip   $2 (already exists, use -f to overwrite)"
+  else
+    cp "$from" "$to"
+    echo "wrote  $2"
+  fi
+}
+
+copy swiftformat .swiftformat
+copy swiftlint.yml .swiftlint.yml
+
+# .swift-version: major.minor of the installed toolchain (e.g. 6.4), falling back to 6.4
+if [ -e "$PWD/.swift-version" ] && ! $force; then
+  echo "skip   .swift-version (already exists, use -f to overwrite)"
+else
+  version="$(swift --version 2>/dev/null | sed -nE 's/.*Swift version ([0-9]+\.[0-9]+).*/\1/p' | head -1)"
+  echo "${version:-6.4}" > "$PWD/.swift-version"
+  echo "wrote  .swift-version (${version:-6.4})"
+fi

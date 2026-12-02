@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+# Format with swiftformat, then lint with swiftlint, in the current directory.
+# Extra arguments (paths) are passed to both tools; defaults to ".".
+set -uo pipefail
+
+paths=("${@:-.}")
+
+swiftformat "${paths[@]}" || exit $?
+swiftlint lint --quiet "${paths[@]}"
