@@ -1,0 +1,61 @@
+excluded:
+  - "**/resource_bundle_accessor.swift"
+  - Packages/**/.build
+  - Vendor/**
+  - Packages/0-Base/SATSDeepLinks/Sources/SATSDeepLinks/Generated
+disabled_rules:
+  - function_name_whitespace
+  - multiple_closures_with_trailing_closure
+  - opening_brace
+  - superfluous_disable_command
+line_length:
+  warning: 120
+  error: 300
+  ignores_interpolated_strings: true
+  ignores_comments: true
+trailing_comma:
+  severity: warning
+  mandatory_comma: true
+type_name:
+  # this is temporary, as we use the BC_ prefix for iOS 12
+  # related code that we will remove in the future
+  allowed_symbols: ["_"]
+  min_length: 2
+  max_length: 45
+identifier_name:
+  # warning, not errors for shorter names to not break the project
+  min_length: 1
+  max_length: 45
+  allowed_symbols: ["_"]
+nesting:
+  type_level: 4
+custom_rules:
+  check_localized_string_bundle:
+    excluded:
+      - "Sats-MemberApp/.*\\.swift"
+      - "Sats-MemberApp/Modules/.*\\.swift"
+      - "Sats-MemberAppTests/.*\\.swift"
+      - "SATS Widgets/.*\\.swift"
+      - "WatchApp/.*\\.swift"
+    name: "Localized string bundle"
+    regex: 'String\([^)]*localized:\s*(?:"{3}[\s\S]*?"{3}|"[^"]*")(?![^)]*bundle:\s*\.module)[^)]*\)'
+    message: "Remember to refer to the correct localization bundle with `bundle: .module`"
+    severity: warning
+  check_localized_string_bundle_for_text:
+    excluded:
+      - "Sats-MemberApp/.*\\.swift"
+      - "Sats-MemberApp/Modules/.*\\.swift"
+      - "Sats-MemberAppTests/.*\\.swift"
+      - "SATS Widgets/.*\\.swift"
+      - "WatchApp/.*\\.swift"
+    name: "Localized string bundle for Text()"
+    regex: '[^\w]Text\(\s*(?:"{3}[\s\S]*?"{3}|"[^"]*")(?![^)]*bundle:\s*\.module)[^)]*\)'
+    message: "Remember to refer to the correct localization bundle with `bundle: .module`"
+    severity: warning
+  models_must_conform_to_dto:
+    included:
+      - Packages/0-Base/SATSModels
+    name: "Struct DTO Conformance"
+    message: "All structs must conform to either DTO or CodableDTO."
+    regex: 'public\s+struct\s+[A-Za-z_]\w*(?:\s*<[^>{]*>)?\s*(?:\{|\s*:\s*(?![^{}]*(?:\bDTO\b|\bCodableDTO\b|\bGxFilter\b))[^{]+\{)'
+    severity: warning

@@ -1,82 +1,67 @@
 [user]
-	name = Felipe Espinoza
-	email = fespinozacast@gmail.com
-	signkey = 59F53B57
+  name = Felipe Espinoza
+  email = fespinozacast@gmail.com
+  signkey = 59F53B57
 [color]
   ui  = auto
 [alias]
-  conf          = !vim ~/.gitconfig
-  gconf         = "!git conf | grep"
   aa            = add --all
+  al            = config --get-regexp ^alias
+  alias-list    = config --get-regexp ^alias
   back          = checkout -
   br            = branch
   brd           = branch -d
+  brdd          = branch -D
   brm           = branch --merged
+  bst           = branch-status
   ca            = commit --amend --verbose
+  cdbrm         = clean-development-branches
   ci            = commit --verbose
+  cl            = changelog-from-parent
   co            = checkout
   cob           = checkout -b
-  ctags         = !.git/hooks/ctags
+  conf          = !nvim ~/.gitconfig
+  custom        = !nvim ~/Code/projects/custom-git-scripts/bin
   dc            = diff --word-diff --cached --color-words
-  delete-branch = !sh -c 'git push origin :refs/heads/$1 && git branch -D $1' -
   df            = diff --word-diff --color-words
-  dflog         = log --format='- %s%n%w(80,2,2)%b'
-  glog          = log -E -i --grep
+  gconf         = "!git conf | grep"
   l             = "!source ~/.githelpers && pretty_git_log"
   la            = !git l --all
+  logdiff       = log --format='- %s%n%n%w(80,2,2)%b'
   main          = checkout main
   mg            = merge --no-ff
-  prm           = git pr
-  r             = !git l -30
-  ra            = !git r --all
+  mt            = mergetool
+  nr            = not-released
+  o             = open-in-github
+  rb            = rebase
+  rbc           = rebase --continue
   ri            = rebase -i
   ric           = rebase --continue
   rmdeleted     = !git rm $(git ls-files --deleted)
-  rpo           = remote prune origin
+  show-custom   = !ls ~/Code/projects/custom-git-scripts/bin
   sla           = log --oneline --decorate --graph --all
-  sma           = submodule add
-  smu           = submodule update
   st            = status -sb
-  std           = status
-  unchange      = checkout --
   uncommit      = reset --soft HEAD^
-  unstage       = reset
-  wdiff         = diff HEAD^ --word-diff
   week          = !source ~/.githelpers && last_week_log
-	mt            = mergetool
-	logdiff       = log --format='- %s%n%n%w(80,2,2)%b'
-	rb            = rebase
-	rbc           = rebase --continue
-  brdd          = branch -D
-  wip           = !git commit -a -m 'WIP [ci skip]'
-	cdbrm         = clean-development-branches
-	cl            = changelog-from-parent
-	nr            = not-released
-	o             = open-in-github
   what          = what-changed-in-branch
   what-all      = log --reverse --pretty=tformat:'- %s%n%b' main...HEAD
-	bcd           = branch-changes-diff
-	bcl           = branch-changes-log
+  wip           = !git commit -a -m 'WIP [ci skip]'
+  ignore-fix    = !"git rm -r --cached .; git add .; git commit -m '.gitignore fix'"
+  today         = !"git log --since=midnight --pretty=format:'- %s'"
 [difftool "Kaleidoscope"]
-	cmd = ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\"
-# If you want to set up Kaleidoscope as the default diff tool,
-# then also set the following variables:
-  alias-list    = config --get-regexp ^alias
-  al            = config --get-regexp ^alias
-	bst = branch-status
+  cmd = ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\"
 [difftool]
-	prompt = false
+  prompt = false
 [diff]
-	tool = Kaleidoscope
+	tool = riffle
 [mergetool "Kaleidoscope"]
-	cmd = ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" \"$REMOTE\"
-
+  cmd = ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" \"$REMOTE\"
 # If you want to set up Kaleidoscope as the default merge tool,
 # then also set the following variables:
 [mergetool]
-	prompt = false
+  prompt = false
 [merge]
-	tool = Kaleidoscope
+	tool = riffle
 [credential]
   helper = osxkeychain
 [core]
@@ -87,7 +72,7 @@
 [push]
   default = current
   tags = true
-	autoSetupRemote = true
+  autoSetupRemote = true
 [pull]
   tags = true
 [filter "media"]
@@ -101,17 +86,21 @@
   smudge = git hawser smudge %f
   required = true
 [filter "lfs"]
-	clean = git-lfs clean -- %f
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
+  clean = git-lfs clean -- %f
+  smudge = git-lfs smudge -- %f
+  process = git-lfs filter-process
+  required = true
 [github]
-	user = fespinoza
+  user = fespinoza
 [pull]
-	rebase = false
 [diff "localizablestrings"]
   ; textconv = "iconv -f utf-16 -t utf-8"
   ; textconv = "iconv -t utf-8"
   ; binary = false
 [init]
-	defaultBranch = main
+  defaultBranch = main
+[difftool "riffle"]
+	cmd = riffle --wait \"$LOCAL\" \"$REMOTE\"
+[mergetool "riffle"]
+	cmd = riffle --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" \"$REMOTE\"
+	trustExitCode = true

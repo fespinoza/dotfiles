@@ -1,0 +1,5 @@
+#compdef git-branch-diff
+
+_arguments \
+  '1:branch:__git_branch_names' \
+  '--base[base branch]:branch:__git_branch_names'

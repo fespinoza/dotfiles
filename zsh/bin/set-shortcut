@@ -1,0 +1,163 @@
+#!/bin/bash
+# set-shortcut.sh
+#
+# Interactive shortcut setter for macOS
+# Stores a log of added shortcuts in the same folder as this script.
+#
+# Usage:
+#   ./set-shortcut.sh <app-name|bundle-id|-g> "<menu item name>"
+#   ./set-shortcut.sh --remove <app-name|bundle-id|-g> "<menu item name>"
+#   ./set-shortcut.sh --list <app-name|bundle-id|-g>
+#   ./set-shortcut.sh --restore
+#
+# Example:
+#   ./set-shortcut.sh TextEdit "Save As…"
+
+mode="add"
+
+if [[ "$1" == "--remove" ]]; then
+  mode="remove"
+  shift
+elif [[ "$1" == "--list" ]]; then
+  mode="list"
+  shift
+elif [[ "$1" == "--restore" ]]; then
+  mode="restore"
+  shift
+fi
+
+APP_INPUT="$1"
+MENU_ITEM="$2"
+
+# Path to log file (same folder as script)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+LOG_FILE="$SCRIPT_DIR/shortcuts.log"
+
+# Function to translate codes to symbols
+translate_keys() {
+  local input="$1"
+  local output="$input"
+  output="${output//\@/⌘}"
+  output="${output//\$/⇧}"
+  output="${output//\~/⌥}"
+  output="${output//\^/⌃}"
+  echo "$output"
+}
+
+restart_app_if_running() {
+  local app_name="$1"
+  local app_id="$2"
+  if [[ -n "$app_name" && "$app_id" != "-g" ]]; then
+    if pgrep -fx ".*$app_name.*" >/dev/null; then
+      echo "Restarting $app_name..."
+      osascript -e "tell application \"$app_name\" to quit"
+      sleep 1
+      open -a "$app_name"
+    fi
+  fi
+}
+
+case "$mode" in
+  add)
+    if [[ -z "$APP_INPUT" || -z "$MENU_ITEM" ]]; then
+      echo "Error: Need app and menu item name for add mode."
+      exit 1
+    fi
+    # Resolve bundle ID and app name
+    if [[ "$APP_INPUT" == "-g" ]]; then
+      APP_ID="-g"
+      APP_NAME=""
+    else
+      APP_NAME="$APP_INPUT"
+      APP_ID=$(osascript -e "try
+          id of app \"$APP_INPUT\"
+        on error
+          return \"$APP_INPUT\"
+        end try")
+      APP_NAME=$(osascript -e "try
+          name of app id \"$APP_ID\"
+        on error
+          return \"$APP_INPUT\"
+        end try")
+    fi
+    echo "Setting shortcut for: $APP_ID → '$MENU_ITEM'"
+    echo "Choose modifier keys (type letters, no spaces):"
+    echo "  @ = ⌘   $ = ⇧   ~ = ⌥   ^ = ⌃"
+    echo "Examples: @ (⌘), @$ (⌘⇧), @~$ (⌘⌥⇧)"
+    read -p "Shortcut: " KEYS
+    echo "keys = $KEYS"
+    defaults write "$APP_ID" NSUserKeyEquivalents -dict-add \""$MENU_ITEM"\" \""$KEYS"\"
+    echo "Shortcut set: $MENU_ITEM → $(translate_keys "$KEYS")"
+    echo "$APP_ID | $MENU_ITEM | $KEYS" >> "$LOG_FILE"
+    echo "Logged to $LOG_FILE"
+    # restart_app_if_running "$APP_NAME" "$APP_ID"
+    ;;
+  remove)
+    if [[ -z "$APP_INPUT" || -z "$MENU_ITEM" ]]; then
+      echo "Error: Need app and menu item name for remove mode."
+      exit 1
+    fi
+    if [[ "$APP_INPUT" == "-g" ]]; then
+      APP_ID="-g"
+      APP_NAME=""
+    else
+      APP_NAME="$APP_INPUT"
+      APP_ID=$(osascript -e "try
+          id of app \"$APP_INPUT\"
+        on error
+          return \"$APP_INPUT\"
+        end try")
+    fi
+    /usr/libexec/PlistBuddy -c "Delete :NSUserKeyEquivalents:'$MENU_ITEM'" ~/Library/Preferences/$APP_ID.plist 2>/dev/null
+    echo "Removed shortcut for $APP_ID → '$MENU_ITEM'"
+    # Also remove from log file
+    if [[ -f "$LOG_FILE" ]]; then
+      grep -v "^$APP_ID | $MENU_ITEM |" "$LOG_FILE" > "$LOG_FILE.tmp" && mv "$LOG_FILE.tmp" "$LOG_FILE"
+      echo "Removed from $LOG_FILE"
+    fi
+    restart_app_if_running "$APP_NAME" "$APP_ID"
+    ;;
+  list)
+    if [[ -z "$APP_INPUT" ]]; then
+      echo "Error: Need app for list mode."
+      exit 1
+    fi
+    if [[ "$APP_INPUT" == "-g" ]]; then
+      APP_ID="-g"
+    else
+      APP_ID=$(osascript -e "try
+          id of app \"$APP_INPUT\"
+        on error
+          return \"$APP_INPUT\"
+        end try")
+    fi
+    echo "Shortcuts for $APP_ID:"
+    dict=$(defaults read "$APP_ID" NSUserKeyEquivalents 2>/dev/null)
+    if [[ -z "$dict" ]]; then
+      echo "  (none set)"
+    else
+      echo "$dict" | sed -E 's/[{};]//g' | while read -r line; do
+        key=$(echo "$line" | awk -F= '{print $1}' | xargs)
+        val=$(echo "$line" | awk -F= '{print $2}' | xargs)
+        if [[ -n "$key" && -n "$val" ]]; then
+          echo "  $key → $(translate_keys "$val")"
+        fi
+      done
+    fi
+    ;;
+  restore)
+    if [[ ! -f "$LOG_FILE" ]]; then
+      echo "No log file found at $LOG_FILE"
+      exit 1
+    fi
+    echo "Restoring shortcuts from $LOG_FILE..."
+    while IFS="|" read -r app_id menu_item keys; do
+      app_id=$(echo "$app_id" | xargs)
+      menu_item=$(echo "$menu_item" | xargs)
+      keys=$(echo "$keys" | xargs)
+      defaults write "$app_id" NSUserKeyEquivalents -dict-add "$menu_item" "$keys"
+      echo "Restored: $app_id → $menu_item = $(translate_keys "$keys")"
+    done < "$LOG_FILE"
+    echo "All shortcuts restored."
+    ;;
+esac

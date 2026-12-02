@@ -1,0 +1,5 @@
+com.apple.freeform | Strikethrough | @^S
+com.apple.freeform | Strikethrough | @~S
+com.apple.Keynote | Copy Animation | $^~@C
+com.apple.Keynote | Paste Animation | $@~^V
+com.apple.Keynote | Show Slide Layout Guides | @$~^G

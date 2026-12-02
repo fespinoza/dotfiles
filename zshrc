@@ -83,15 +83,21 @@ export XDG_CONFIG_HOME=~/Config
 export PGHOST=localhost
 
 export PATH="$HOME/.bin:$PATH"
-source /Users/fespinoza/.asdf/asdf.sh
+# source /Users/fespinoza/.asdf/asdf.sh
 # alias swiftlint="mint run swiftlint@0.49.1"
 source ~/Dotfiles/credentials.sh
-export PATH="/Users/fespinoza/Code/work/sats/iOS:$PATH"
-export PATH="/Users/fespinoza/Code/work/sats/iOS:$PATH"
 export PATH="/Users/fespinoza/Dotfiles:$PATH"
 export PATH="/Users/fespinoza/Dotfiles/zsh/bin:$PATH"
-export PATH="/Users/fespinoza/Code/work/sats/iOS/ci_scripts:$PATH"
-export PATH="/Users/fespinoza/Code/work/sats/iOS:$PATH"
-export PATH="/Users/fespinoza/Code/work/sats/iOS:$PATH"
-export PATH="/Users/fespinoza/Code/work/sats/iOS:$PATH"
-export PATH="/Users/fespinoza/Dotfiles/zsh/bin:$PATH"
+export PATH="/Users/fespinoza/Code/work/iOS:$PATH"
+export PATH="/Users/fespinoza/.zsh/bin:$PATH"
+export PATH="/Users/fespinoza/.local/bin:$PATH"
+
+alias lint="swiftformat . ;swiftlint --quiet ."
+alias gg="git add --all; git commit -m 'WIP'; git push"
+
+# bun completions
+[ -s "/Users/fespinoza/.bun/_bun" ] && source "/Users/fespinoza/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
