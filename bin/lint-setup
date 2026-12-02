@@ -1,0 +1,25 @@
+#!/bin/bash
+#
+# Copy the shared lint config from Dotfiles/swift/lint into the current directory.
+#   lint-setup      skip files that already exist
+#   lint-setup -f   overwrite existing files
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+SRC="$DOTFILES/swift/lint"
+
+force=false
+[ "${1:-}" = "-f" ] && force=true
+
+copy() {
+  local from="$SRC/$1" to="$PWD/$2"
+  if [ -e "$to" ] && ! $force; then
+    echo "skip   $2 (already exists, use -f to overwrite)"
+  else
+    cp "$from" "$to"
+    echo "wrote  $2"
+  fi
+}
+
+copy swiftformat .swiftformat
+copy swiftlint.yml .swiftlint.yml

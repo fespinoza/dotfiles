@@ -43,7 +43,6 @@ export SHELL=/bin/zsh
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin
 export PATH="$HOME/.rbenv/bin:$PATH"
 export PATH=/usr/local/bin:$PATH
-export PATH="/usr/local/heroku/bin:$PATH"
 export PATH="$HOME/Dotfiles/git:$PATH"
 export PATH="$HOME/Dotfiles/bin:$PATH"
 export PATH="$HOME/Code/projects/custom-git-scripts/bin:$PATH"
@@ -91,9 +90,6 @@ export PATH="/Users/fespinoza/Dotfiles/zsh/bin:$PATH"
 export PATH="/Users/fespinoza/Code/work/iOS:$PATH"
 export PATH="/Users/fespinoza/.zsh/bin:$PATH"
 export PATH="/Users/fespinoza/.local/bin:$PATH"
-
-alias lint="swiftformat . ;swiftlint --quiet ."
-alias gg="git add --all; git commit -m 'WIP'; git push"
 
 # bun completions
 [ -s "/Users/fespinoza/.bun/_bun" ] && source "/Users/fespinoza/.bun/_bun"

@@ -1,0 +1,36 @@
+#!/bin/bash
+#
+# Make sure swiftlint and swiftformat are installed via Homebrew.
+#   lint-check            install any missing tool
+#   lint-check --update   also run `brew update` and upgrade outdated tools
+set -euo pipefail
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo >&2 "Homebrew is not installed. See https://brew.sh"
+  exit 1
+fi
+
+update=false
+[ "${1:-}" = "--update" ] && update=true
+
+$update && brew update
+
+for tool in swiftlint swiftformat; do
+  if ! brew list --formula "$tool" >/dev/null 2>&1; then
+    echo "==> Installing $tool"
+    brew install "$tool"
+  elif $update; then
+    if [ -n "$(brew outdated --formula "$tool")" ]; then
+      echo "==> Upgrading $tool"
+      brew upgrade "$tool"
+    else
+      echo "==> $tool is up to date"
+    fi
+  else
+    echo "==> $tool is installed"
+  fi
+done
+
+echo
+echo "swiftlint   $(swiftlint version)"
+echo "swiftformat $(swiftformat --version)"
