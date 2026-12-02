@@ -4,7 +4,6 @@
 --disable indent
 --disable redundantClosure
 --exclude Vendor
---exclude Packages/0-Base/SATSDeepLinks/Sources/SATSDeepLinks/Generated
 
 #### rule settings
 --stripunusedargs "closure-only"
